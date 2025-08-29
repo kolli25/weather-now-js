@@ -4,6 +4,7 @@ function App() {
   const [city, setCity] = useState("");
   const [weather, setWeather] = useState(null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false); // NEW STATE
 
   // Function to format time based on API timezone
   function formatLocalTime(timezone) {
@@ -23,6 +24,7 @@ function App() {
     try {
       setError("");
       setWeather(null);
+      setLoading(true); // START LOADING
 
       // Step 1: Get latitude & longitude from city name
       const geoRes = await fetch(
@@ -32,6 +34,7 @@ function App() {
 
       if (!geoData.results || geoData.results.length === 0) {
         setError("City not found. Try again.");
+        setLoading(false);
         return;
       }
 
@@ -54,6 +57,8 @@ function App() {
       });
     } catch (err) {
       setError("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false); // STOP LOADING
     }
   };
 
@@ -74,17 +79,25 @@ function App() {
         />
         <button
           onClick={fetchWeather}
-          className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+          disabled={loading} // disable while loading
+          className={`px-6 py-2 rounded-lg text-white transition ${
+            loading ? "bg-gray-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700"
+          }`}
         >
-          Search
+          {loading ? "Loading..." : "Search"}
         </button>
       </div>
 
       {/* Error */}
       {error && <p className="text-red-600 font-medium">{error}</p>}
 
+      {/* Loading Spinner */}
+      {loading && (
+        <div className="animate-spin rounded-full h-10 w-10 border-4 border-white border-t-transparent mb-4"></div>
+      )}
+
       {/* Weather Info */}
-      {weather && (
+      {weather && !loading && (
         <div className="bg-white rounded-xl shadow-lg p-6 w-80 text-center">
           <h2 className="text-2xl font-bold text-gray-800 mb-2">
             {weather.city}, {weather.country}
